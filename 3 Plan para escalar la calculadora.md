@@ -228,7 +228,7 @@ Métricas para saber si funciona:
 
 Próximos pasos:
 
-- [ ] Elegir la licencia del código: MIT o AGPL-3.0
+- [x] Elegir la licencia del código: AGPL-3.0 (archivo LICENSE; los datos irían con CC BY 4.0, pendiente)
 - [x] Crear el repositorio con la app actual y las reglas y cortes como datos (hoy privado: src/datos/reglas.json y cortes.json)
 - [x] Agregar recomendaciones a la app (hecho el 11-12-2026)
 - [x] Separar el HTML en index.html, styles.css, app.js y calculo.js (carpeta app/)
