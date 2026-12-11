@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de puntaje DS1</title>
+<meta name="claude:search" content="Calculadora para estimar el puntaje de postulación al subsidio habitacional DS1 para sectores medios en Chile. La persona ingresa su tramo, Registro Social de Hogares, grupo familiar, hacinamiento, ahorro, permanencia, antigüedad y arriendo, y ve su puntaje, la comparación con puntajes de corte y un plan de ahorro con metas mensuales. Formulario en una columna con el resultado grande al lado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y práctico, como una buena hoja de trámite explicada por alguien que sabe.
+   IDEA: la libreta de ahorro para la vivienda: cada depósito suma, y la meta es pasar el corte.
+   PICTURE: el puntaje en grande con una regla que marca tu puntaje frente al corte de tu región.
+   COLOUR and TYPE: azul cobalto profundo, blanco, acento ladrillo; Archivo para cifras y títulos, Inter para texto.
+   LAYOUT: formulario en una columna, resultado fijo al lado; en el teléfono el resultado va arriba. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1426);--ink:light-dark(#121a33,#e9ecf7);--mut:light-dark(#566079,#9aa3bd);--line:light-dark(#dfe3ee,#2a3352);--panel:light-dark(#f4f6fb,#161d35);--blue:light-dark(#1f3fb8,#6f8bff);--deep:light-dark(#14286f,#0b1330);--acc:light-dark(#d4492a,#ff7a57);--ok:light-dark(#137a4a,#4fd38e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,Inter,sans-serif}
+h2{font-size:21px;margin:0 0 4px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.muted{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff;padding-bottom:28px}
+.top .in{max-width:1240px;margin:auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.top p{margin:8px 0 0;color:#c9d2f2;max-width:62ch}
+.top svg{flex:none}
+</style>
+<header class="band top"><div class="in">
+<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><path d="M8 36 38 10l30 26v32H8z" fill="#2c4fd6"/><path d="M38 10l30 26v32H38z" fill="#2443bd"/><path d="M4 38 38 8l34 30" fill="none" stroke="#ff7a57" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="46" width="16" height="22" rx="2" fill="#fff"/><rect x="15" y="44" width="10" height="10" fill="#c9d2f2"/><rect x="51" y="44" width="10" height="10" fill="#c9d2f2"/></svg>
+<div><h1>¿Cuántos puntos tienes para el subsidio DS1?</h1>
+<p>Responde con tus datos y mira tu puntaje estimado, si pasas el corte de tu región y cuánto ahorrar para llegar.</p></div>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:36px;align-items:start}
+.sec{border-top:1px solid var(--line);padding:22px 0}
+.sec:first-child{border-top:0;padding-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px;margin-top:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+label.f small{font-weight:400;color:var(--mut);font-size:13px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+label.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--blue);flex:none}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.warn{font-size:13px;color:var(--acc);margin:8px 0 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+</style>
+<main class="band"><div class="wrap">
+<form id="f" autocomplete="off" onsubmit="return false">
+
+<div class="sec"><h2>Tramo y Registro Social de Hogares</h2>
+<p class="muted">El tramo depende del precio de la vivienda y de tu porcentaje en el Registro Social de Hogares (RSH).</p>
+<div class="grid">
+<label class="f">Tramo al que postulas<select id="tramo"><option value="1">Tramo 1 · vivienda hasta 1.100 UF</option><option value="2">Tramo 2 · hasta 1.600 UF</option><option value="3">Tramo 3 · hasta 2.200 UF</option><option value="4">Tramo 4 · hasta 4.000 UF</option></select></label>
+<label class="f">Tu tramo del RSH<select id="rsh"><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select><small>Aparece en tu Cartola Hogar.</small></label>
+<label class="f">Región donde postulas<select id="region"></select></label>
+</div>
+<label class="ck"><input type="checkbox" id="edad60"> Tengo 60 años o más (o los cumplo el año del llamado)</label>
+</div>
+
+<div class="sec"><h2>Grupo familiar</h2>
+<p class="muted">Cuenta solo a quienes están en tu RSH y declararás al postular. No te cuentes a ti.</p>
+<div class="grid">
+<label class="f">Integrantes del núcleo, sin contarte<input id="integ" type="number" min="0" inputmode="numeric"><small>40 puntos cada uno</small></label>
+<label class="f">Menores de hasta 5 años<input id="m5" type="number" min="0" inputmode="numeric"><small>30 puntos extra cada uno</small></label>
+<label class="f">Menores de 6 a 18 años<input id="m618" type="number" min="0" inputmode="numeric"><small>20 puntos extra cada uno</small></label>
+<label class="f">Personas con discapacidad inscrita, contándote<input id="disc" type="number" min="0" inputmode="numeric"><small>30 puntos cada una</small></label>
+<label class="f">Otros integrantes de 60 años o más<input id="may60" type="number" min="0" inputmode="numeric"><small>30 puntos cada uno</small></label>
+<label class="f">Integrantes con servicio militar (acuartelados desde 2004)<input id="mil" type="number" min="0" inputmode="numeric"><small>20 puntos cada uno</small></label>
+<label class="f">Bomberos voluntarios activos<input id="bomb" type="number" min="0" inputmode="numeric"><small>40 puntos cada uno</small></label>
+</div>
+<label class="ck"><input type="checkbox" id="solt"> Soy madre o padre soltero, divorciado o viudo con hijos de hasta 24 años a cargo (35 puntos)</label>
+<label class="ck"><input type="checkbox" id="gend"> Yo, mi cónyuge o conviviente civil trabajamos en Gendarmería (40 puntos)</label>
+<label class="ck"><input type="checkbox" id="valech"> Yo o mi cónyuge somos víctimas reconocidas de prisión política o tortura, o detenidos desaparecidos (300 puntos)</label>
+<label class="ck"><input type="checkbox" id="destr"> Yo o mi cónyuge fuimos dueños de una vivienda destruida o inhabitable, certificada (50 puntos)</label>
+<p class="note" id="nfam"></p>
+</div>
+
+<div class="sec"><h2>Hacinamiento</h2>
+<p class="muted">Según lo registrado en tu RSH para la vivienda donde vives hoy.</p>
+<div class="grid">
+<label class="f">Personas que viven en tu hogar<input id="pers" type="number" min="1" inputmode="numeric"></label>
+<label class="f">Dormitorios de esa vivienda<input id="dorm" type="number" min="1" inputmode="numeric"></label>
+</div></div>
+
+<div class="sec"><h2>Ahorro</h2>
+<p class="muted">Se considera el saldo al último día del mes anterior a postular. La cuenta debe tener al menos 12 meses.</p>
+<div class="grid">
+<label class="f">Saldo de tu cuenta de ahorro para la vivienda ($)<input id="saldo" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Valor de la UF ($)<input id="uf" type="number" min="1" step="0.01" inputmode="decimal"><small>Revisa el valor del día en el Banco Central o el SII.</small></label>
+<label class="f">Ahorro mínimo del llamado (UF)<input id="min" type="number" min="0" inputmode="numeric"><small id="minhint"></small></label>
+</div></div>
+
+<div class="sec"><h2>Permanencia del ahorro</h2>
+<p class="muted">Tu banco puede darte el saldo promedio de cada uno de los últimos 4 semestres. Si no lo sabes, déjalo en blanco y cuenta 0.</p>
+<div class="grid" id="sems"></div>
+</div>
+
+<div class="sec"><h2>Antigüedad y arriendo</h2>
+<div class="grid">
+<label class="f">Llamados en que postulaste y no saliste<input id="llam" type="number" min="0" inputmode="numeric"><small>Cuentan DS1 y DS49. 25 puntos cada uno, sin tope.</small></label>
+<label class="f">Meses de copago en el Subsidio de Arriendo (DS52)<input id="arr" type="number" min="0" inputmode="numeric"><small>80 puntos por cada 12 meses, máximo 240.</small></label>
+</div></div>
+
+<div class="sec"><h2>Plan de ahorro</h2>
+<p class="muted">Proyecta tu puntaje a una fecha futura con depósitos constantes. Supone la UF de hoy.</p>
+<div class="grid">
+<label class="f">Depósito diario ($)<input id="dep" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Fecha del saldo que contará<input id="fecha" type="date"><small>Normalmente el último día del mes anterior al llamado.</small></label>
+<label class="f">Llamados sin salir a esa fecha<input id="llamF" type="number" min="0" inputmode="numeric"><small>Si postulas antes y no sales, súmalos.</small></label>
+</div>
+<div id="plan"></div>
+</div>
+
+<div class="sec"><button type="button" id="reset">Empezar de cero</button>
+<p class="note">Tus respuestas se guardan solo en este navegador.</p></div>
+</form>
+
+<style>
+aside{position:sticky;top:16px;background:var(--panel);border-radius:18px;padding:22px;border:1px solid var(--line)}
+@media(max-width:900px){aside{position:static}}
+.big{font-size:clamp(56px,9vw,84px);line-height:1;font-weight:800;color:var(--blue);margin:4px 0 2px}
+.verd{font-weight:600;margin:6px 0 14px}
+.verd.ok{color:var(--ok)}.verd.no{color:var(--acc)}
+.rule{position:relative;height:56px;margin:8px 0 18px}
+.rule .tr{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:var(--line)}
+.rule .fl{position:absolute;left:0;top:22px;height:12px;border-radius:6px;background:var(--blue);transition:width .4s}
+.rule .ct{position:absolute;top:12px;width:3px;height:32px;background:var(--acc);transform:translateX(-1px)}
+.rule .ctl{position:absolute;top:44px;font-size:13px;color:var(--acc);white-space:nowrap;transform:translateX(-50%)}
+.rule .lim{position:absolute;top:0;font-size:13px;color:var(--mut)}
+.rows{display:grid;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:4px 10px;font-size:14px}
+.row b{text-align:right;font-family:Archivo,sans-serif}
+.row i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--blue);display:block;opacity:.85}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+aside h3{font-size:15px;margin:18px 0 0}
+.recs{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.recs li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.recs li b.p{font-family:Archivo,sans-serif;color:var(--ok)}
+.recs li.al{border-color:var(--acc)}
+.recs li small{display:block;color:var(--mut);margin-top:2px}
+aside details summary{cursor:pointer;font-size:14px;margin-top:10px;min-height:32px}
+</style>
+<aside aria-live="polite">
+<div class="muted">Tu puntaje estimado</div>
+<div class="big num" id="tot">0</div>
+<div class="verd" id="verd"></div>
+<div class="rule" id="rule"></div>
+<div class="muted" id="corteinfo"></div>
+<h3>Qué hacer para llegar al corte</h3>
+<div id="recs"></div>
+<h3>De dónde vienen tus puntos</h3>
+<div class="rows" id="rows"></div>
+<h3>Si postularas a otro tramo</h3>
+<table><thead><tr><th>Tramo</th><th class="n">Puntaje</th><th>¿Puedes?</th></tr></thead><tbody id="cmp"></tbody></table>
+</aside>
+</div></main>
+
+<style>
+.foot{background:var(--deep);color:#c9d2f2;font-size:14px}
+.foot .in{max-width:1240px;margin:auto}
+.foot a{color:#fff}
+.tbl{max-width:640px}
+</style>
+<footer class="band foot"><div class="in">
+<p><b style="color:#fff">Estimación referencial.</b> Esta herramienta no es del Minvu y no garantiza que salgas seleccionado. El puntaje oficial lo calcula el Minvu con los datos acreditados. Los mínimos de ahorro, las fechas y los requisitos cambian en cada llamado: revisa siempre la resolución del llamado.</p>
+<p>Reglas según el Decreto Supremo N° 1 (V. y U.) de 2011, versión del 22-10-2026, artículos 65 y 68. Mínimos de ahorro por defecto según la Resolución Exenta N° 1.650 de 2026 (segundo llamado 2026); el decreto fija 50, 70, 120 y 200 UF como base. Puntajes de corte del primer llamado nacional 2026, compra individual, recopilados por Rankia; cambian en cada llamado.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CORTE2={"Arica y Parinacota":310.45,"Tarapacá":191.55,"Antofagasta":244.57,"Atacama":296.83,"Coquimbo":316.78,"Valparaíso":240.75,"Metropolitana":430.50,"O'Higgins":355.75,"Maule":332.78,"Ñuble":289.35,"Biobío":527.99,"La Araucanía":348.02,"Los Ríos":360.86,"Los Lagos":332.60,"Aysén":285.68,"Magallanes":332.28};
+const CORTE3={"Valparaíso":252.98};
+const MINS={1:30,2:40,3:80,4:200},BASE={1:50,2:70,3:120,4:200},RSHLIM={1:60,2:80};
+const fmt=n=>Math.round(n).toLocaleString('es-CL'),pts=n=>(Math.round(n*100)/100).toLocaleString('es-CL');
+const today=new Date();const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+$('region').innerHTML=Object.keys(CORTE2).map(r=>`<option>${r}</option>`).join('');
+$('sems').innerHTML=[['Semestre más reciente',75],['Semestre anterior',50],['El anterior a ese',25],['El más antiguo',12.5]].map((s,i)=>`<label class="f">${s[0]} ($)<input id="s${i}" type="number" min="0" inputmode="numeric" placeholder="Saldo promedio"><small id="sh${i}">Debe ser al menos el ${String(s[1]).replace('.',',')}% de tu saldo</small></label>`).join('');
+const FIELDS=['tramo','rsh','region','edad60','integ','m5','m618','disc','may60','mil','bomb','solt','gend','valech','destr','pers','dorm','saldo','uf','min','s0','s1','s2','s3','llam','arr','dep','fecha','llamF'];
+const SAMPLE={tramo:'2',rsh:'80',region:'Valparaíso',integ:0,m5:0,m618:0,disc:0,may60:0,mil:0,bomb:0,pers:1,dorm:2,saldo:455000,uf:41517.96,min:40,llam:0,arr:0,dep:15000,fecha:'2027-10-31',llamF:1};
+const KEY='ds1calc-v1';
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}apply(s||SAMPLE)}
+function apply(s){for(const k of FIELDS){const el=$(k);if(!el)continue;const v=s[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}}
+function save(){const s={};for(const k of FIELDS){const el=$(k);s[k]=el.type==='checkbox'?el.checked:el.value}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+function ahorroPts(ufs,min,t){if(ufs<min)return null;const e=Math.floor(ufs-min+1e-9),k=t>=3?.5:1,c=(a,b)=>Math.max(0,Math.min(b,a));return k*(4*c(e,60)+2*c(e-60,50)+c(e-110,50))+0.05*Math.max(0,e-160)}
+function base(){
+  const militar=20*num('mil'),gend=$('gend').checked?40:0;
+  const fam=40*num('integ')+($('solt').checked?35:0)+30*num('m5')+20*num('m618')+30*num('disc')+($('edad60').checked?150:0)+30*num('may60')+($('valech').checked?300:0)+50*($('destr').checked?1:0)+40*num('bomb')+Math.max(militar,gend);
+  const p=Math.max(1,num('pers')),d=Math.max(1,num('dorm')),ix=p/d;
+  const hac=ix>3.5?270:ix>3?135:ix>2.5?90:ix>2?45:0;
+  const arr=Math.min(240,80*Math.floor(num('arr')/12));
+  return{fam,hac,arr,ix,conflict:militar>0&&gend>0};
+}
+function perm(saldo){let t=0;[.75,.5,.25,.125].forEach((k,i)=>{const v=parseFloat($('s'+i).value);const ok=isFinite(v)&&saldo>0&&v>=k*saldo;if(ok)t+=25;$('sh'+i).textContent=`Debe ser al menos $${fmt(k*saldo)}`+(ok?' · cumple':'')});return t}
+function elig(t,ufs,min){const rsh=+$('rsh').value,lim=RSHLIM[t]?($('edad60').checked?90:RSHLIM[t]):null;if(ufs<min)return'Falta ahorro';if(lim&&rsh>lim)return`Tu RSH supera el ${lim}%`;return'Sí'}
+function corte(t){const r=$('region').value;return t==2?CORTE2[r]:t==3?CORTE3[r]:undefined}
+function calc(){
+  const t=+$('tramo').value,uf=num('uf')||1,min=num('min'),saldo=num('saldo'),ufs=saldo/uf,b=base(),pm=perm(saldo),ant=25*num('llam');
+  $('minhint').textContent=`En 2026 se pidió ${MINS[t]} UF ($${fmt(MINS[t]*uf)}). El decreto fija ${BASE[t]} UF como base.`;
+  const ap=ahorroPts(ufs,min,t),tot=b.fam+b.hac+(ap||0)+pm+ant+b.arr,el=elig(t,ufs,min),c=corte(t);
+  $('tot').textContent=ap===null?'—':pts(tot);
+  const v=$('verd');
+  if(el!=='Sí'){v.className='verd no';v.textContent=el==='Falta ahorro'?`Aún no alcanzas el mínimo: te faltan $${fmt((min-ufs)*uf)}.`:`${el}: no puedes postular a este tramo.`}
+  else if(c===undefined){v.className='verd';v.textContent='Cumples ahorro y RSH. No hay corte de referencia para este tramo y región.'}
+  else if(tot>=c){v.className='verd ok';v.textContent=`Pasarías el corte de 2026 por ${pts(tot-c)} puntos.`}
+  else{v.className='verd no';v.textContent=`Te faltan ${pts(c-tot)} puntos para el corte de 2026.`}
+  const max=Math.max(c||0,tot,100)*1.15;
+  $('rule').innerHTML=`<div class="tr"></div><div class="fl" style="width:${Math.min(100,tot/max*100)}%"></div><span class="lim" style="left:0">0</span><span class="lim" style="right:0">${fmt(max)}</span>`+(c?`<div class="ct" style="left:${c/max*100}%"></div><span class="ctl" style="left:${Math.min(85,Math.max(15,c/max*100))}%">corte ${pts(c)}</span>`:'');
+  $('corteinfo').textContent=c?`Corte: ${$('region').value}, tramo ${t}, primer llamado 2026.`:'';
+  const parts=[['Grupo familiar',b.fam],['Hacinamiento',b.hac],['Monto de ahorro',ap||0],['Permanencia del ahorro',pm],['Antigüedad de postulación',ant],['Subsidio de arriendo',b.arr]];
+  const top=Math.max(1,...parts.map(p=>p[1]));
+  $('rows').innerHTML=parts.map(p=>`<div class="row"><span>${p[0]}</span><b>${pts(p[1])}</b><i style="width:${p[1]/top*100}%;${p[1]?'':'opacity:.15;width:100%'}"></i></div>`).join('');
+  $('cmp').innerHTML=[1,2,3,4].map(k=>{const m=k==t?min:MINS[k],a=ahorroPts(ufs,m,k),e=elig(k,ufs,m);return`<tr${k==t?' style="font-weight:600"':''}><td>${k}${k==t?' (el tuyo)':''}</td><td class="n">${a===null?'—':pts(b.fam+b.hac+a+pm+ant+b.arr)}</td><td>${e}</td></tr>`}).join('');
+  $('nfam').textContent=(b.conflict?'Gendarmería y servicio militar no se suman juntos: se cuenta el mayor. ':'')+($('solt').checked&&num('integ')>0?'Ojo: el puntaje de padre o madre soltero no aplica si declaras a tu conviviente.':'');
+  const P=plan(t,uf,min,b,c);recs(t,uf,min,b,c,pm,P);save();
+}
+function recs(t,uf,min,b,c,pm,P){
+  const box=$('recs');
+  if(!P.ok){box.innerHTML='<p class="note">Elige una fecha futura en el plan de ahorro para ver recomendaciones.</p>';return}
+  const dep=num('dep'),saldo=num('saldo'),s=P.s,gap=(c!==undefined&&s!==null)?c-s:null,fd=P.f.toLocaleDateString('es-CL');
+  const L=[],lim=RSHLIM[t]?($('edad60').checked?90:RSHLIM[t]):null,rsh=+$('rsh').value;
+  // alertas
+  if(lim&&rsh>lim)L.push({al:1,txt:`Tu RSH (${rsh}%) supera el límite del tramo ${t} (${lim}%).`,sub:'El tramo 3 y el 4 solo exigen tener RSH: revisa la tabla de tramos.'});
+  else if(lim&&rsh===lim)L.push({al:1,txt:`Tu RSH está en el límite del tramo ${t} (${lim}%).`,sub:'Si sube de tramo, quedas fuera: mantén tu RSH al día.'});
+  // ahorro
+  if(s===null){const d=Math.ceil(Math.max(0,(min*uf-saldo)/P.n)/100)*100;L.push({al:1,txt:`Con $${fmt(dep)} diarios no llegas al mínimo de ${min} UF al ${fd}. Deposita al menos <b>$${fmt(d)} diarios</b>.`,sub:'Sin el mínimo no puedes postular.'})}
+  else{
+    const exc=P.fin/uf-min;
+    if(exc>=160)L.push({pts:0.05,txt:'Ya ahorras más de 160 UF sobre el mínimo: cada UF extra suma solo 0,05 puntos. No conviene ahorrar más por puntaje.',sub:'Los puntos por ahorro casi no crecen.'});
+    else if(gap!==null&&gap>0&&P.needDep){const g=P.score(P.needDep)-s;L.push({pts:g,txt:`Sube tu depósito a <b>$${fmt(P.needDep)} diarios</b> (hoy $${fmt(dep)}): llegas a $${fmt(saldo+P.needDep*P.n)} al ${fd}.`,sub:`Cuesta $${fmt((P.needDep-dep)*P.n)} más en total. Revisa que sea sostenible con tus ingresos.`})}
+    else if(gap===null||gap<=0){const g=P.score(dep+5000)-s;if(g>=0.5)L.push({pts:g,txt:`Si subes tu depósito en $5.000 diarios, sumas ${pts(g)} puntos.`,sub:'Sirve como colchón si el corte sube.'})}
+  }
+  // antigüedad
+  if(num('llamF')===0)L.push({pts:25,txt:'Postula al llamado anterior aunque no alcances el corte: sumas 25 puntos para el siguiente.',sub:'Cada llamado en que eres hábil y no sales vale 25.'});
+  // permanencia
+  if(pm<100&&saldo>0)L.push({pts:100-pm,txt:`Mantén tu saldo estable: la permanencia te da hoy ${pts(pm)} de 100 puntos.`,sub:'Cada semestre con saldo promedio de al menos 75%, 50%, 25% y 12,5% del saldo final suma 25. Evita depositar todo al final.'});
+  // condiciones (solo si es real)
+  if(gap===null||gap>0){
+    const cond=[];
+    if(!num('mil')&&!$('gend').checked)cond.push(['servicio militar acuartelado desde 2004',20]);
+    if(!num('bomb'))cond.push(['bombero voluntario activo',40]);
+    if(!num('disc'))cond.push(['discapacidad inscrita',30]);
+    if(cond.length)L.push({pts:0.5,cond:1,txt:'Acredita condiciones que tengas: '+cond.map(x=>`${x[0]} (+${x[1]})`).join(', ')+'.',sub:'Solo si es real y puedes acreditarlo.'});
+    L.push({pts:0.4,cond:1,txt:'Declara tu núcleo completo: 40 puntos por integrante, más 30 por menor de hasta 5 años y 20 por menor de 6 a 18.',sub:'Solo si es real y están en tu RSH.'});
+  }
+  // región y tramo
+  const r=$('region').value;
+  if(CORTE2[r]!==undefined&&CORTE3[r]!==undefined&&(t==2||t==3)){const o=t==2?3:2,d=CORTE3[r]-CORTE2[r];L.push({al:0,info:1,txt:`En ${r}, el corte del tramo 2 (${pts(CORTE2[r])}) es ${pts(Math.abs(d))} puntos ${d>0?'menor':'mayor'} que el del tramo 3 (${pts(CORTE3[r])}).`,sub:`Revisa en la tabla de tramos si puedes postular al tramo ${o}.`})}
+  const al=L.filter(x=>x.al),ptsL=L.filter(x=>!x.al&&!x.info).sort((a,b)=>b.pts-a.pts),inf=L.filter(x=>x.info);
+  const li=x=>`<li class="${x.al?'al':''}">${x.pts>=1?`<b class="p">+${pts(x.pts)}</b> `:''}${x.txt}${x.sub?`<small>${x.sub}</small>`:''}</li>`;
+  const head=gap===null?'':gap>0?`<p class="note">Con tus datos proyectados al ${fd} te faltan <b>${pts(gap)}</b> puntos.</p>`:`<p class="note">Con tus datos proyectados al ${fd} pasarías el corte por <b>${pts(-gap)}</b> puntos.</p>`;
+  const top=ptsL.slice(0,3),rest=ptsL.slice(3).concat(inf);
+  box.innerHTML=head+`<ol class="recs">${al.concat(top).map(li).join('')}</ol>`+(rest.length?`<details><summary>Otras ideas</summary><ol class="recs">${rest.map(li).join('')}</ol></details>`:'')+'<p class="note">El corte es del llamado anterior y puede cambiar. Estimación sin contar permanencia.</p>';
+}
+function days(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)}
+function plan(t,uf,min,b,c){
+  const box=$('plan'),f=$('fecha').value?new Date($('fecha').value+'T12:00'):null,dep=num('dep'),saldo=num('saldo');
+  if(!f||f<=today){box.innerHTML='<p class="warn">Elige una fecha futura.</p>';return{ok:false}}
+  const n=days(today,f),ant=25*num('llamF');
+  const score=d=>{const a=ahorroPts((saldo+d*n)/uf,min,t);return a===null?null:b.fam+b.hac+b.arr+ant+a};
+  const fin=saldo+dep*n,s=score(dep);
+  let need='',needDep=null;
+  if(c!==undefined){let lo=0,hi=500000;if((score(hi)??0)<c)need=`Con estos datos, ahorrar más no alcanza para el corte de ${pts(c)} a esa fecha.`;else{for(let i=0;i<40;i++){const m=(lo+hi)/2;((score(m)??-1)>=c)?hi=m:lo=m}needDep=Math.ceil(hi/100)*100;need=`Para igualar el corte de ${pts(c)} necesitas depositar unos <b>$${fmt(needDep)} diarios</b>.`}}
+  const ms=[];let d=new Date(today.getFullYear(),today.getMonth()+1,0);
+  while(d<=f&&ms.length<24){ms.push(new Date(d));d=new Date(d.getFullYear(),d.getMonth()+2,0)}
+  if(!ms.length||days(ms[ms.length-1],f)!==0)ms.push(f);
+  box.innerHTML=`<p style="margin:14px 0 4px">Al ${f.toLocaleDateString('es-CL')} tendrías <b>$${fmt(fin)}</b> (${pts(fin/uf)} UF) y un puntaje de <b>${s===null?'— (no alcanzas el mínimo)':pts(s)}</b>, sin contar permanencia.</p><p class="note">${need}</p>
+  <div class="tbl"><table><thead><tr><th>Fin de mes</th><th class="n">Saldo meta</th><th class="n">UF</th><th class="n">Puntos por ahorro</th></tr></thead><tbody>${ms.map(m=>{const v=saldo+dep*days(today,m),a=ahorroPts(v/uf,min,t);return`<tr><td>${m.toLocaleDateString('es-CL',{month:'short',year:'numeric',day:'numeric'})}</td><td class="n">$${fmt(v)}</td><td class="n">${pts(v/uf)}</td><td class="n">${a===null?'bajo el mínimo':pts(a)}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="note">Revisa tu cartola a fin de cada mes y completa si quedaste bajo el saldo meta.</p>`;
+  return{ok:true,n,score,s,fin,needDep,f};
+}
+$('f').addEventListener('input',e=>{if(e.target.id==='tramo'){$('min').value=MINS[$('tramo').value]}calc()});
+$('f').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}apply({tramo:'2',rsh:'80',region:'Valparaíso',pers:1,dorm:1,uf:41517.96,min:40,fecha:iso(new Date(today.getFullYear()+1,9,31))});calc()});
+load();calc();
+}
+</script>
+</body>
+</html>

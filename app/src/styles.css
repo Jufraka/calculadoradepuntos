@@ -1,0 +1,71 @@
+
+/* VOICE: claro y práctico, como una buena hoja de trámite explicada por alguien que sabe.
+   IDEA: la libreta de ahorro para la vivienda: cada depósito suma, y la meta es pasar el corte.
+   PICTURE: el puntaje en grande con una regla que marca tu puntaje frente al corte de tu región.
+   COLOUR and TYPE: azul cobalto profundo, blanco, acento ladrillo; Archivo para cifras y títulos, Inter para texto.
+   LAYOUT: formulario en una columna, resultado fijo al lado; en el teléfono el resultado va arriba. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1426);--ink:light-dark(#121a33,#e9ecf7);--mut:light-dark(#566079,#9aa3bd);--line:light-dark(#dfe3ee,#2a3352);--panel:light-dark(#f4f6fb,#161d35);--blue:light-dark(#1f3fb8,#6f8bff);--deep:light-dark(#14286f,#0b1330);--acc:light-dark(#d4492a,#ff7a57);--ok:light-dark(#137a4a,#4fd38e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,Inter,sans-serif}
+h2{font-size:21px;margin:0 0 4px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.muted{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.top{background:var(--deep);color:#fff;padding-bottom:28px}
+.top .in{max-width:1240px;margin:auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.top p{margin:8px 0 0;color:#c9d2f2;max-width:62ch}
+.top svg{flex:none}
+
+
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:36px;align-items:start}
+.sec{border-top:1px solid var(--line);padding:22px 0}
+.sec:first-child{border-top:0;padding-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px;margin-top:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+label.f small{font-weight:400;color:var(--mut);font-size:13px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+label.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--blue);flex:none}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.warn{font-size:13px;color:var(--acc);margin:8px 0 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+
+
+aside{position:sticky;top:16px;background:var(--panel);border-radius:18px;padding:22px;border:1px solid var(--line)}
+@media(max-width:900px){aside{position:static}}
+.big{font-size:clamp(56px,9vw,84px);line-height:1;font-weight:800;color:var(--blue);margin:4px 0 2px}
+.verd{font-weight:600;margin:6px 0 14px}
+.verd.ok{color:var(--ok)}.verd.no{color:var(--acc)}
+.rule{position:relative;height:56px;margin:8px 0 18px}
+.rule .tr{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:var(--line)}
+.rule .fl{position:absolute;left:0;top:22px;height:12px;border-radius:6px;background:var(--blue);transition:width .4s}
+.rule .ct{position:absolute;top:12px;width:3px;height:32px;background:var(--acc);transform:translateX(-1px)}
+.rule .ctl{position:absolute;top:44px;font-size:13px;color:var(--acc);white-space:nowrap;transform:translateX(-50%)}
+.rule .lim{position:absolute;top:0;font-size:13px;color:var(--mut)}
+.rows{display:grid;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:4px 10px;font-size:14px}
+.row b{text-align:right;font-family:Archivo,sans-serif}
+.row i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--blue);display:block;opacity:.85}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+aside h3{font-size:15px;margin:18px 0 0}
+.recs{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.recs li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.recs li b.p{font-family:Archivo,sans-serif;color:var(--ok)}
+.recs li.al{border-color:var(--acc)}
+.recs li small{display:block;color:var(--mut);margin-top:2px}
+aside details summary{cursor:pointer;font-size:14px;margin-top:10px;min-height:32px}
+
+
+.foot{background:var(--deep);color:#c9d2f2;font-size:14px}
+.foot .in{max-width:1240px;margin:auto}
+.foot a{color:#fff}
+.tbl{max-width:640px}

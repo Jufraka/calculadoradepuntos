@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de puntaje DS1</title>
+<meta name="claude:search" content="Calculadora para estimar el puntaje de postulación al subsidio habitacional DS1 para sectores medios en Chile. La persona ingresa su tramo, Registro Social de Hogares, grupo familiar, hacinamiento, ahorro, permanencia, antigüedad y arriendo, y ve su puntaje, la comparación con puntajes de corte y un plan de ahorro con metas mensuales. Formulario en una columna con el resultado grande al lado.">
+<link rel="stylesheet" href="/src/styles.css">
+<meta name="theme-color" content="#14286f">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="band top"><div class="in">
+<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><path d="M8 36 38 10l30 26v32H8z" fill="#2c4fd6"/><path d="M38 10l30 26v32H38z" fill="#2443bd"/><path d="M4 38 38 8l34 30" fill="none" stroke="#ff7a57" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="46" width="16" height="22" rx="2" fill="#fff"/><rect x="15" y="44" width="10" height="10" fill="#c9d2f2"/><rect x="51" y="44" width="10" height="10" fill="#c9d2f2"/></svg>
+<div><h1>¿Cuántos puntos tienes para el subsidio DS1?</h1>
+<p>Responde con tus datos y mira tu puntaje estimado, si pasas el corte de tu región y cuánto ahorrar para llegar.</p></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<form id="f" autocomplete="off" onsubmit="return false">
+
+<div class="sec"><h2>Tramo y Registro Social de Hogares</h2>
+<p class="muted">El tramo depende del precio de la vivienda y de tu porcentaje en el Registro Social de Hogares (RSH).</p>
+<div class="grid">
+<label class="f">Tramo al que postulas<select id="tramo"><option value="1">Tramo 1 · vivienda hasta 1.100 UF</option><option value="2">Tramo 2 · hasta 1.600 UF</option><option value="3">Tramo 3 · hasta 2.200 UF</option><option value="4">Tramo 4 · hasta 4.000 UF</option></select></label>
+<label class="f">Tu tramo del RSH<select id="rsh"><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option></select><small>Aparece en tu Cartola Hogar.</small></label>
+<label class="f">Región donde postulas<select id="region"></select></label>
+</div>
+<label class="ck"><input type="checkbox" id="edad60"> Tengo 60 años o más (o los cumplo el año del llamado)</label>
+</div>
+
+<div class="sec"><h2>Grupo familiar</h2>
+<p class="muted">Cuenta solo a quienes están en tu RSH y declararás al postular. No te cuentes a ti.</p>
+<div class="grid">
+<label class="f">Integrantes del núcleo, sin contarte<input id="integ" type="number" min="0" inputmode="numeric"><small>40 puntos cada uno</small></label>
+<label class="f">Menores de hasta 5 años<input id="m5" type="number" min="0" inputmode="numeric"><small>30 puntos extra cada uno</small></label>
+<label class="f">Menores de 6 a 18 años<input id="m618" type="number" min="0" inputmode="numeric"><small>20 puntos extra cada uno</small></label>
+<label class="f">Personas con discapacidad inscrita, contándote<input id="disc" type="number" min="0" inputmode="numeric"><small>30 puntos cada una</small></label>
+<label class="f">Otros integrantes de 60 años o más<input id="may60" type="number" min="0" inputmode="numeric"><small>30 puntos cada uno</small></label>
+<label class="f">Integrantes con servicio militar (acuartelados desde 2004)<input id="mil" type="number" min="0" inputmode="numeric"><small>20 puntos cada uno</small></label>
+<label class="f">Bomberos voluntarios activos<input id="bomb" type="number" min="0" inputmode="numeric"><small>40 puntos cada uno</small></label>
+</div>
+<label class="ck"><input type="checkbox" id="solt"> Soy madre o padre soltero, divorciado o viudo con hijos de hasta 24 años a cargo (35 puntos)</label>
+<label class="ck"><input type="checkbox" id="gend"> Yo, mi cónyuge o conviviente civil trabajamos en Gendarmería (40 puntos)</label>
+<label class="ck"><input type="checkbox" id="valech"> Yo o mi cónyuge somos víctimas reconocidas de prisión política o tortura, o detenidos desaparecidos (300 puntos)</label>
+<label class="ck"><input type="checkbox" id="destr"> Yo o mi cónyuge fuimos dueños de una vivienda destruida o inhabitable, certificada (50 puntos)</label>
+<p class="note" id="nfam"></p>
+</div>
+
+<div class="sec"><h2>Hacinamiento</h2>
+<p class="muted">Según lo registrado en tu RSH para la vivienda donde vives hoy.</p>
+<div class="grid">
+<label class="f">Personas que viven en tu hogar<input id="pers" type="number" min="1" inputmode="numeric"></label>
+<label class="f">Dormitorios de esa vivienda<input id="dorm" type="number" min="1" inputmode="numeric"></label>
+</div></div>
+
+<div class="sec"><h2>Ahorro</h2>
+<p class="muted">Se considera el saldo al último día del mes anterior a postular. La cuenta debe tener al menos 12 meses.</p>
+<div class="grid">
+<label class="f">Saldo de tu cuenta de ahorro para la vivienda ($)<input id="saldo" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Valor de la UF ($)<input id="uf" type="number" min="1" step="0.01" inputmode="decimal"><small>Revisa el valor del día en el Banco Central o el SII.</small></label>
+<label class="f">Ahorro mínimo del llamado (UF)<input id="min" type="number" min="0" inputmode="numeric"><small id="minhint"></small></label>
+</div></div>
+
+<div class="sec"><h2>Permanencia del ahorro</h2>
+<p class="muted">Tu banco puede darte el saldo promedio de cada uno de los últimos 4 semestres. Si no lo sabes, déjalo en blanco y cuenta 0.</p>
+<div class="grid" id="sems"></div>
+</div>
+
+<div class="sec"><h2>Antigüedad y arriendo</h2>
+<div class="grid">
+<label class="f">Llamados en que postulaste y no saliste<input id="llam" type="number" min="0" inputmode="numeric"><small>Cuentan DS1 y DS49. 25 puntos cada uno, sin tope.</small></label>
+<label class="f">Meses de copago en el Subsidio de Arriendo (DS52)<input id="arr" type="number" min="0" inputmode="numeric"><small>80 puntos por cada 12 meses, máximo 240.</small></label>
+</div></div>
+
+<div class="sec"><h2>Plan de ahorro</h2>
+<p class="muted">Proyecta tu puntaje a una fecha futura con depósitos constantes. Supone la UF de hoy.</p>
+<div class="grid">
+<label class="f">Depósito diario ($)<input id="dep" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Fecha del saldo que contará<input id="fecha" type="date"><small>Normalmente el último día del mes anterior al llamado.</small></label>
+<label class="f">Llamados sin salir a esa fecha<input id="llamF" type="number" min="0" inputmode="numeric"><small>Si postulas antes y no sales, súmalos.</small></label>
+</div>
+<div id="plan"></div>
+</div>
+
+<div class="sec"><button type="button" id="reset">Empezar de cero</button>
+<p class="note">Tus respuestas se guardan solo en este navegador.</p></div>
+</form>
+
+<aside aria-live="polite">
+<div class="muted">Tu puntaje estimado</div>
+<div class="big num" id="tot">0</div>
+<div class="verd" id="verd"></div>
+<div class="rule" id="rule"></div>
+<div class="muted" id="corteinfo"></div>
+<h3>Qué hacer para llegar al corte</h3>
+<div id="recs"></div>
+<h3>De dónde vienen tus puntos</h3>
+<div class="rows" id="rows"></div>
+<h3>Si postularas a otro tramo</h3>
+<table><thead><tr><th>Tramo</th><th class="n">Puntaje</th><th>¿Puedes?</th></tr></thead><tbody id="cmp"></tbody></table>
+</aside>
+</div></main>
+
+<footer class="band foot"><div class="in">
+<p><b style="color:#fff">Estimación referencial.</b> Esta herramienta no es del Minvu y no garantiza que salgas seleccionado. El puntaje oficial lo calcula el Minvu con los datos acreditados. Los mínimos de ahorro, las fechas y los requisitos cambian en cada llamado: revisa siempre la resolución del llamado.</p>
+<p>Reglas según el Decreto Supremo N° 1 (V. y U.) de 2011, versión del 22-10-2026, artículos 65 y 68. Mínimos de ahorro por defecto según la Resolución Exenta N° 1.650 de 2026 (segundo llamado 2026); el decreto fija 50, 70, 120 y 200 UF como base. Puntajes de corte del primer llamado nacional 2026, compra individual, recopilados por Rankia; cambian en cada llamado.</p>
+</div></footer>
+
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
