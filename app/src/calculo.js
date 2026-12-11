@@ -1,11 +1,15 @@
 // Lógica pura del puntaje DS1: sin DOM, sin fechas del sistema. Se prueba con Vitest.
 // Reglas: DS N° 1 (V. y U.) de 2011, versión 22-10-2026, arts. 65 y 68.
 
-export const CORTE2 = {"Arica y Parinacota":310.45,"Tarapacá":191.55,"Antofagasta":244.57,"Atacama":296.83,"Coquimbo":316.78,"Valparaíso":240.75,"Metropolitana":430.50,"O'Higgins":355.75,"Maule":332.78,"Ñuble":289.35,"Biobío":527.99,"La Araucanía":348.02,"Los Ríos":360.86,"Los Lagos":332.60,"Aysén":285.68,"Magallanes":332.28};
-export const CORTE3 = {"Valparaíso":252.98};
-export const MINS = {1:30,2:40,3:80,4:200};
-export const BASE = {1:50,2:70,3:120,4:200};
-export const RSHLIM = {1:60,2:80};
+import cortes from './datos/cortes.json';
+import reglas from './datos/reglas.json';
+
+// Los cortes y mínimos son datos (src/datos/*.json): cambian en cada llamado, no son constantes del código.
+export const CORTE2 = cortes.tramos['2'];
+export const CORTE3 = cortes.tramos['3'];
+export const MINS = reglas.minimoLlamadoUF;
+export const BASE = reglas.minimoDecretoUF;
+export const RSHLIM = reglas.rshMaximo;
 export const SEMESTRES = [['Semestre más reciente',.75],['Semestre anterior',.5],['El anterior a ese',.25],['El más antiguo',.125]];
 
 // Convierte a número positivo; todo lo demás cuenta como 0.

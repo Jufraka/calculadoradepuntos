@@ -229,11 +229,11 @@ Métricas para saber si funciona:
 Próximos pasos:
 
 - [ ] Elegir la licencia del código: MIT o AGPL-3.0
-- [ ] Crear el repositorio público con la app actual, reglas.json y cortes.csv
+- [x] Crear el repositorio con la app actual y las reglas y cortes como datos (hoy privado: src/datos/reglas.json y cortes.json)
 - [x] Agregar recomendaciones a la app (hecho el 11-12-2026)
 - [x] Separar el HTML en index.html, styles.css, app.js y calculo.js (carpeta app/)
 - [x] Escribir la prueba del caso Limache (321 puntos) y poner git en la carpeta
-- [ ] Agregar proyección de la UF a la app
+- [x] Agregar la UF diaria (SII, tarea de GitHub Actions) y su proyección a la app
 - [ ] Cargar los cortes de todos los tramos y regiones del primer llamado 2026
 - [ ] Publicar la PWA en GitHub Pages (la PWA ya se construye con `npm run build`)
 - [ ] Probar el cálculo con 10 personas que ya postularon y conocen su puntaje oficial

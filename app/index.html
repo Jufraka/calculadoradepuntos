@@ -60,7 +60,7 @@
 <p class="muted">Se considera el saldo al último día del mes anterior a postular. La cuenta debe tener al menos 12 meses.</p>
 <div class="grid">
 <label class="f">Saldo de tu cuenta de ahorro para la vivienda ($)<input id="saldo" type="number" min="0" inputmode="numeric"></label>
-<label class="f">Valor de la UF ($)<input id="uf" type="number" min="1" step="0.01" inputmode="decimal"><small>Revisa el valor del día en el Banco Central o el SII.</small></label>
+<label class="f">Valor de la UF ($)<input id="uf" type="number" min="1" step="0.01" inputmode="decimal"><small id="ufhint">Revisa el valor del día en el Banco Central o el SII.</small></label>
 <label class="f">Ahorro mínimo del llamado (UF)<input id="min" type="number" min="0" inputmode="numeric"><small id="minhint"></small></label>
 </div></div>
 
@@ -76,11 +76,12 @@
 </div></div>
 
 <div class="sec"><h2>Plan de ahorro</h2>
-<p class="muted">Proyecta tu puntaje a una fecha futura con depósitos constantes. Supone la UF de hoy.</p>
+<p class="muted">Proyecta tu puntaje a una fecha futura con depósitos constantes. Puedes proyectar la UF o suponer que no cambia.</p>
 <div class="grid">
 <label class="f">Depósito diario ($)<input id="dep" type="number" min="0" inputmode="numeric"></label>
 <label class="f">Fecha del saldo que contará<input id="fecha" type="date"><small>Normalmente el último día del mes anterior al llamado.</small></label>
 <label class="f">Llamados sin salir a esa fecha<input id="llamF" type="number" min="0" inputmode="numeric"><small>Si postulas antes y no sales, súmalos.</small></label>
+<label class="ck"><input type="checkbox" id="ufproy"> Proyectar la UF con la variación de los últimos 12 meses</label>
 </div>
 <div id="plan"></div>
 </div>

@@ -1,14 +1,15 @@
 const $=id=>document.getElementById(id);
 import {CORTE2,CORTE3,RSHLIM,MINS,BASE,SEMESTRES,ahorroPts,permanencia,elegibilidad,puntaje,puntajeFuturo,depositoNecesario} from './calculo.js';
+import {leerCSV,ufDelDia,variacion12m,proyectar,VARIACION_RESPALDO} from './uf.js';
 const fmt=n=>Math.round(n).toLocaleString('es-CL'),pts=n=>(Math.round(n*100)/100).toLocaleString('es-CL');
 const today=new Date();const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 $('region').innerHTML=Object.keys(CORTE2).map(r=>`<option>${r}</option>`).join('');
 $('sems').innerHTML=SEMESTRES.map((s,i)=>`<label class="f">${s[0]} ($)<input id="s${i}" type="number" min="0" inputmode="numeric" placeholder="Saldo promedio"><small id="sh${i}">Debe ser al menos el ${String(s[1]*100).replace('.',',')}% de tu saldo</small></label>`).join('');
-const FIELDS=['tramo','rsh','region','edad60','integ','m5','m618','disc','may60','mil','bomb','solt','gend','valech','destr','pers','dorm','saldo','uf','min','s0','s1','s2','s3','llam','arr','dep','fecha','llamF'];
-const SAMPLE={tramo:'2',rsh:'80',region:'Valparaíso',integ:0,m5:0,m618:0,disc:0,may60:0,mil:0,bomb:0,pers:1,dorm:2,saldo:455000,uf:41517.96,min:40,llam:0,arr:0,dep:15000,fecha:'2027-10-31',llamF:1};
+const FIELDS=['tramo','rsh','region','edad60','integ','m5','m618','disc','may60','mil','bomb','solt','gend','valech','destr','pers','dorm','saldo','uf','min','s0','s1','s2','s3','llam','arr','dep','fecha','llamF','ufproy'];
+const SAMPLE={tramo:'2',rsh:'80',region:'Valparaíso',integ:0,m5:0,m618:0,disc:0,may60:0,mil:0,bomb:0,pers:1,dorm:2,saldo:455000,uf:41517.96,min:40,llam:0,arr:0,dep:15000,fecha:'2027-10-31',llamF:1,ufproy:true};
 const KEY='ds1calc-v1';
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}apply(s||SAMPLE)}
-function apply(s){for(const k of FIELDS){const el=$(k);if(!el)continue;const v=s[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}}
+function apply(s){for(const k of FIELDS){const el=$(k);if(!el)continue;const v=s[k];if(el.type==='checkbox')el.checked=k==='ufproy'&&v===undefined?true:!!v;else el.value=v??''}}
 function save(){const s={};for(const k of FIELDS){const el=$(k);s[k]=el.type==='checkbox'?el.checked:el.value}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
 const leer=()=>({tramo:$('tramo').value,rsh:$('rsh').value,region:$('region').value,edad60:$('edad60').checked,integ:$('integ').value,m5:$('m5').value,m618:$('m618').value,disc:$('disc').value,may60:$('may60').value,mil:$('mil').value,bomb:$('bomb').value,solt:$('solt').checked,gend:$('gend').checked,valech:$('valech').checked,destr:$('destr').checked,pers:$('pers').value,dorm:$('dorm').value,saldo:$('saldo').value,uf:$('uf').value,min:$('min').value,sems:[0,1,2,3].map(i=>$('s'+i).value),llam:$('llam').value,arr:$('arr').value});
@@ -32,9 +33,10 @@ function calc(){
   $('nfam').textContent=(b.conflict?'Gendarmería y servicio militar no se suman juntos: se cuenta el mayor. ':'')+($('solt').checked&&num('integ')>0?'Ojo: el puntaje de padre o madre soltero no aplica si declaras a tu conviviente.':'');
   const P=plan(E,t,uf,min,b,c);recs(t,uf,min,b,c,pm,P);save();
 }
-function recs(t,uf,min,b,c,pm,P){
+function recs(t,uf0,min,b,c,pm,P){
   const box=$('recs');
   if(!P.ok){box.innerHTML='<p class="note">Elige una fecha futura en el plan de ahorro para ver recomendaciones.</p>';return}
+  const uf=P.ufF;
   const dep=num('dep'),saldo=num('saldo'),s=P.s,gap=(c!==undefined&&s!==null)?c-s:null,fd=P.f.toLocaleDateString('es-CL');
   const L=[],lim=RSHLIM[t]?($('edad60').checked?90:RSHLIM[t]):null,rsh=+$('rsh').value;
   // alertas
@@ -71,10 +73,12 @@ function recs(t,uf,min,b,c,pm,P){
   box.innerHTML=head+`<ol class="recs">${al.concat(top).map(li).join('')}</ol>`+(rest.length?`<details><summary>Otras ideas</summary><ol class="recs">${rest.map(li).join('')}</ol></details>`:'')+'<p class="note">El corte es del llamado anterior y puede cambiar. Estimación sin contar permanencia.</p>';
 }
 function days(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)}
-function plan(E,t,uf,min,b,c){
+let varUF=VARIACION_RESPALDO;
+function plan(E0,t,uf,min,b,c){
   const box=$('plan'),f=$('fecha').value?new Date($('fecha').value+'T12:00'):null,dep=num('dep'),saldo=num('saldo');
   if(!f||f<=today){box.innerHTML='<p class="warn">Elige una fecha futura.</p>';return{ok:false}}
-  const n=days(today,f),llamF=num('llamF');
+  const n=days(today,f),llamF=num('llamF'),proy=$('ufproy').checked;
+  const ufAt=k=>proy?proyectar(uf,varUF,k):uf,ufF=ufAt(n),E={...E0,uf:ufF};
   const score=d=>puntajeFuturo(E,saldo+d*n,llamF);
   const fin=saldo+dep*n,s=score(dep);
   let need='',needDep=null;
@@ -82,12 +86,22 @@ function plan(E,t,uf,min,b,c){
   const ms=[];let d=new Date(today.getFullYear(),today.getMonth()+1,0);
   while(d<=f&&ms.length<24){ms.push(new Date(d));d=new Date(d.getFullYear(),d.getMonth()+2,0)}
   if(!ms.length||days(ms[ms.length-1],f)!==0)ms.push(f);
-  box.innerHTML=`<p style="margin:14px 0 4px">Al ${f.toLocaleDateString('es-CL')} tendrías <b>$${fmt(fin)}</b> (${pts(fin/uf)} UF) y un puntaje de <b>${s===null?'— (no alcanzas el mínimo)':pts(s)}</b>, sin contar permanencia.</p><p class="note">${need}</p>
-  <div class="tbl"><table><thead><tr><th>Fin de mes</th><th class="n">Saldo meta</th><th class="n">UF</th><th class="n">Puntos por ahorro</th></tr></thead><tbody>${ms.map(m=>{const v=saldo+dep*days(today,m),a=ahorroPts(v/uf,min,t);return`<tr><td>${m.toLocaleDateString('es-CL',{month:'short',year:'numeric',day:'numeric'})}</td><td class="n">$${fmt(v)}</td><td class="n">${pts(v/uf)}</td><td class="n">${a===null?'bajo el mínimo':pts(a)}</td></tr>`}).join('')}</tbody></table></div>
-  <p class="note">Revisa tu cartola a fin de cada mes y completa si quedaste bajo el saldo meta.</p>`;
-  return{ok:true,n,score,s,fin,needDep,f};
+  box.innerHTML=`<p style="margin:14px 0 4px">Al ${f.toLocaleDateString('es-CL')} tendrías <b>$${fmt(fin)}</b> (${pts(fin/ufF)} UF${proy?`, con la UF proyectada a $${fmt(ufF)}`:''}) y un puntaje de <b>${s===null?'— (no alcanzas el mínimo)':pts(s)}</b>, sin contar permanencia.</p><p class="note">${need}</p>
+  <div class="tbl"><table><thead><tr><th>Fin de mes</th><th class="n">Saldo meta</th><th class="n">UF</th><th class="n">Puntos por ahorro</th></tr></thead><tbody>${ms.map(m=>{const v=saldo+dep*days(today,m),um=ufAt(days(today,m)),a=ahorroPts(v/um,min,t);return`<tr><td>${m.toLocaleDateString('es-CL',{month:'short',year:'numeric',day:'numeric'})}</td><td class="n">$${fmt(v)}</td><td class="n">${pts(v/um)}</td><td class="n">${a===null?'bajo el mínimo':pts(a)}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="note">${proy?`La UF se proyecta con la variación de los últimos 12 meses (${pts(varUF*100)}%) y puede ser distinta.`:'Supone que la UF no cambia.'} Revisa tu cartola a fin de cada mes y completa si quedaste bajo el saldo meta.</p>`;
+  return{ok:true,n,score,s,fin,needDep,f,ufF};
 }
-$('f').addEventListener('input',e=>{if(e.target.id==='tramo'){$('min').value=MINS[$('tramo').value]}calc()});
+const MANUAL='ds1calc-ufmanual';
+$('f').addEventListener('input',e=>{if(e.target.id==='uf'&&e.isTrusted){try{localStorage.setItem(MANUAL,'1')}catch(x){}}if(e.target.id==='tramo'){$('min').value=MINS[$('tramo').value]}calc()});
 $('f').addEventListener('change',calc);
-$('reset').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}apply({tramo:'2',rsh:'80',region:'Valparaíso',pers:1,dorm:1,uf:41517.96,min:40,fecha:iso(new Date(today.getFullYear()+1,9,31))});calc()});
-load();calc();
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(MANUAL)}catch(e){}apply({tramo:'2',rsh:'80',region:'Valparaíso',pers:1,dorm:1,uf:41517.96,min:40,fecha:iso(new Date(today.getFullYear()+1,9,31))});calc();cargarUF()});
+function cargarUF(){fetch('./uf.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  const filas=leerCSV(t),hoy=ufDelDia(filas,iso(today));if(!hoy)return;
+  varUF=variacion12m(filas,iso(today));
+  let manual=false;try{manual=localStorage.getItem(MANUAL)==='1'}catch(e){}
+  if(!manual)$('uf').value=hoy.valor;
+  const [y,m,d]=hoy.fecha.split('-');
+  $('ufhint').textContent=(manual?'Valor escrito por ti. ':'')+`UF del ${d}-${m}-${y} (${hoy.fuente}).`;
+  calc();
+}).catch(()=>{$('ufhint').textContent='No se pudo cargar la UF del día: escríbela a mano.'});}
+load();calc();cargarUF();

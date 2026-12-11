@@ -1,0 +1,8 @@
+{
+  "llamado": "Primer llamado nacional DS1 2026, compra individual",
+  "fuente": "Nóminas de seleccionados del Minvu (recopiladas por Rankia). Pendiente: cargar los demás tramos y regiones.",
+  "tramos": {
+    "2": {"Arica y Parinacota":310.45,"Tarapacá":191.55,"Antofagasta":244.57,"Atacama":296.83,"Coquimbo":316.78,"Valparaíso":240.75,"Metropolitana":430.50,"O'Higgins":355.75,"Maule":332.78,"Ñuble":289.35,"Biobío":527.99,"La Araucanía":348.02,"Los Ríos":360.86,"Los Lagos":332.60,"Aysén":285.68,"Magallanes":332.28},
+    "3": {"Valparaíso":252.98}
+  }
+}

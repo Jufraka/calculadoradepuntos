@@ -1,0 +1,7 @@
+{
+  "vigencia": "2026-10-22",
+  "fuente": "DS N° 1 (V. y U.) de 2011, versión del 22-10-2026, arts. 64 a 68; Resolución Exenta N° 1.650 de 2026 (mínimos del segundo llamado 2026).",
+  "minimoLlamadoUF": {"1": 30, "2": 40, "3": 80, "4": 200},
+  "minimoDecretoUF": {"1": 50, "2": 70, "3": 120, "4": 200},
+  "rshMaximo": {"1": 60, "2": 80}
+}

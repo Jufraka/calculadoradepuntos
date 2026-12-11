@@ -20,7 +20,11 @@ export default defineConfig({
           { src: 'icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg}'],
+        // La UF se pide a la red primero y, sin internet, se usa la última copia guardada.
+        runtimeCaching: [{ urlPattern: /uf\.csv$/, handler: 'NetworkFirst', options: { cacheName: 'uf', networkTimeoutSeconds: 4 } }],
+      },
     }),
   ],
   test: { include: ['tests/**/*.test.js'] },
